@@ -31,11 +31,10 @@ services:
       - ./database/scripts:/docker-entrypoint-initdb.d:ro
       - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')" ]
       interval: 5s
       timeout: 5s
       retries: 10
-
   # mongo-express:
   #   container_name: ${MONGO_EXPRESS_HOST}
   #   image: mongo-express
