@@ -1,0 +1,114 @@
+# Documentación Swagger (OpenAPI) de /api/routines
+
+paths:
+  /api/routines:
+    get:
+      summary: Listar rutinas (las más recientes primero)
+      tags:
+        - Routines
+      security: []
+      parameters:
+        - in: query
+          name: climbingType
+          description: Solo las rutinas de este tipo de escalada
+          schema:
+            $ref: "#/components/schemas/ClimbingType"
+      responses:
+        "200":
+          description: Lista de rutinas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Routine"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+    post:
+      summary: Registrar una rutina (solo entrenadores o admin)
+      description: El autor sale del token.
+      tags:
+        - Routines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoutineInput"
+      responses:
+        "201":
+          $ref: "#/components/responses/RoutineOk"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  "/api/routines/{id}":
+    get:
+      summary: Ver una rutina
+      tags:
+        - Routines
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/RoutineId"
+      responses:
+        "200":
+          $ref: "#/components/responses/RoutineOk"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Editar una rutina (solo el autor o un admin)
+      description: Solo cambia los campos enviados. author no se puede editar.
+      tags:
+        - Routines
+      parameters:
+        - $ref: "#/components/parameters/RoutineId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoutineUpdate"
+      responses:
+        "200":
+          $ref: "#/components/responses/RoutineOk"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Borrar una rutina (solo el autor o un admin)
+      tags:
+        - Routines
+      parameters:
+        - $ref: "#/components/parameters/RoutineId"
+      responses:
+        "200":
+          description: Rutina borrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Rutina eliminada correctamente
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
