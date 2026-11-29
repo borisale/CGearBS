@@ -30,7 +30,7 @@ const options: swaggerJSDoc.Options = {
         cookieAuth: { type: "apiKey", in: "cookie", name: "token" },
       },
       schemas: {
-        Technology: { type: "string", enum: [...CLIMBINGTYPES], example: "react" },
+        CLIMBINGTYPES: { type: "string", enum: [...CLIMBINGTYPES], example: "react" },
       },
     },
     security: [{ bearerAuth: [] }, { cookieAuth: [] }],
