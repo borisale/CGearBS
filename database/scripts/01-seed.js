@@ -6,8 +6,8 @@ const daysAgo = (days) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 // ─── Usuarios ────────────────────────────────────────────────────────────────
 
 const borisale = { _id: new ObjectId(), username: "profe", email: "borisale@cgearbs.dev", role: "admin" };
-const ander = { _id: new ObjectId(), username: "ander", email: "ander@cgearbs.com", role: "entrenador" };
-const urko = { _id: new ObjectId(), username: "urko", email: "urko@cgearbs.com", role: "entrenador" };
+const ander = { _id: new ObjectId(), username: "ander", email: "ander@cgearbs.com", role: "trainer" };
+const urko = { _id: new ObjectId(), username: "urko", email: "urko@cgearbs.com", role: "trainer" };
 const ana = { _id: new ObjectId(), username: "ana", email: "ana@ejem.com", role: "user" };
 const carlos = { _id: new ObjectId(), username: "carlos", email: "carlos@ejem.com", role: "user" };
 

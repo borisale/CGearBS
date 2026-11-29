@@ -1,0 +1,216 @@
+# Piezas reutilizables: esquemas, parámetros y respuestas.
+# Se usan desde auth.yaml y routines.yaml con $ref: '#/components/...'
+# (El esquema ClimbingType se genera en src/config/swagger.ts a partir de constants.ts)
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6749c0aaaaaaaaaaaaaaaaaa
+        username:
+          type: string
+          example: ander
+        email:
+          type: string
+          format: email
+          example: ander@cgearbs.com
+        role:
+          type: string
+          enum:
+            - user
+            - trainer
+            - admin
+          example: trainer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    RegisterInput:
+      type: object
+      required:
+        - username
+        - email
+        - password
+        - passwordRepeat
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 20
+          example: carla
+        email:
+          type: string
+          format: email
+          example: carla@ejem.com
+        password:
+          type: string
+          minLength: 8
+          example: supersecreta
+        passwordRepeat:
+          type: string
+          example: supersecreta
+    LoginInput:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: ander@cgearbs.com
+        password:
+          type: string
+          example: supersecreta
+    Routine:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 674a1faaaaaaaaaaaaaaaaaa
+        name:
+          type: string
+          example: Fuerza máxima de dedos en regletas
+        errorMessage:
+          type: string
+          example: Detener el ejercicio si se siente dolor agudo en las poleas de los dedos.
+        description:
+          type: string
+          example: Sesión enfocada en suspensiones máximas en regleta de 20mm. Realizar 5 series de 10 segundos de suspensión con 3 minutos de descanso completo entre series.
+        code:
+          type: string
+          example: HANG_20MM_5X10S_REST180
+        climbingTypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClimbingType"
+        author:
+          description: Referencia a User, rellenada con populate (solo el username)
+          type: object
+          properties:
+            _id:
+              type: string
+              example: 6749c0aaaaaaaaaaaaaaaaaa
+            username:
+              type: string
+              example: ander
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    RoutineUpdate:
+      type: object
+      description: Todos los campos son opcionales; solo se cambian los que se envían
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 60
+          example: Fuerza máxima de dedos en regletas
+        errorMessage:
+          type: string
+          maxLength: 500
+          example: Detener el ejercicio si se siente dolor agudo en las poleas de los dedos.
+        description:
+          type: string
+          maxLength: 2000
+          example: Sesión enfocada en suspensiones máximas en regleta de 20mm. Realizar 5 series de 10 segundos de suspensión con 3 minutos de descanso completo entre series.
+        code:
+          type: string
+          maxLength: 3000
+          example: HANG_20MM_5X10S_REST180
+        climbingTypes:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ClimbingType"
+    RoutineInput:
+      allOf:
+        - $ref: "#/components/schemas/RoutineUpdate"
+        - type: object
+          required:
+            - name
+            - description
+            - climbingTypes
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Esa rutina no existe
+    ValidationError:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Hay datos que no son válidos
+        details:
+          type: object
+          description: El error de cada campo (solo en los errores de validación)
+          additionalProperties:
+            type: string
+          example:
+            name: El nombre es obligatorio
+            climbingTypes: Indica al menos un tipo de escalada
+  parameters:
+    RoutineId:
+      in: path
+      name: id
+      required: true
+      description: El _id de la rutina
+      schema:
+        type: string
+        example: 674a1faaaaaaaaaaaaaaaaaa
+  responses:
+    RoutineOk:
+      description: La rutina (con el nombre de su autor)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: "#/components/schemas/Routine"
+    BadRequest:
+      description: Datos no válidos, id mal formado o JSON mal escrito
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ValidationError"
+    Unauthorized:
+      description: Falta el token (ni en la cabecera ni en la cookie), o es inválido o ha caducado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: No hay token de autenticación
+    Forbidden:
+      description: No tienes permiso (no eres el autor ni admin, o la ruta es solo para entrenadores/admin)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: No tienes permiso
+    NotFound:
+      description: No existe
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: El email o el username ya están registrados
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Ese email ya está registrado

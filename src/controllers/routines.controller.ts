@@ -15,7 +15,7 @@ type RoutineBody = Pick<IRoutine, typeof EDITABLE_FIELDS[number]>;
 type RoutineParams = { id: string };
 
 /**
- * Lista las rutinas, filtrados por tipo de escalada GET /api/routines?climbingType=boulder
+ * Lista las rutinas, filtrados por tipo de escalada GET /api/routines?climbingTypes=boulder
  *
  * @param req - query.climbingType (opcional): una de climbingTypes
  * @param res - 200 con la lista de los tipos de escalada, los más recientes primero
@@ -25,7 +25,7 @@ const getAll = async (req: Request, res: Response): Promise<void> => {
   const { climbingType } = req.query;
 
   if (climbingType !== undefined && !isClimbingType(climbingType)) {
-    throw new HttpError(400, `La tecnología "${climbingType}" no existe`);
+    throw new HttpError(400, `El tipo de escalada "${climbingType}" no existe`);
   }
 
   const routine = await getRoutines(climbingType);
@@ -42,7 +42,7 @@ const getAll = async (req: Request, res: Response): Promise<void> => {
 const getById = async (req: Request<RoutineParams>, res: Response): Promise<void> => {
   const routine = await getRoutineById(req.params.id);
   if (!routine) {
-    throw new HttpError(404, "Este entrenador no realiza entrenamientos enfocados para ese tipo de escalada");
+    throw new HttpError(404, "Este tipo de escalada no existe");
   }
   res.json({ data: routine });
 };
@@ -56,7 +56,7 @@ const getById = async (req: Request<RoutineParams>, res: Response): Promise<void
  * @throws {mongoose.Error.ValidationError} 400 si algún campo no es válido (lo traduce el errorHandler)
  */
 const create = async (req: Request<{}, {}, RoutineBody>, res: Response): Promise<void> => {
-  // Cogemos SOLO los campos permitidos (si envían author o solutions, se ignoran)
+  // Cogemos SOLO los campos permitidos (si envía author, se ignoran)
   const { name, errorMessage, description, code, climbingTypes } = req.body;
 
   const routine = await createRoutine({

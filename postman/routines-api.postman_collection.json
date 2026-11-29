@@ -1,0 +1,1106 @@
+{
+	"info": {
+		"_postman_id": "b067a23d-d527-4b39-90c9-78aa630a048c",
+		"name": "Cgearbs Climbing Routines API",
+		"description": "Todas las peticiones de la API de Rutinas de Escalada.\n\nOrden recomendado: ejecutar las carpetas de arriba abajo. Los tokens y los ids se guardan solos en las variables de la colección.\n\nEl token se puede enviar de dos formas: en la cabecera Authorization (con {{token}}, {{tokenAnder}}, {{tokenUrko}} o {{adminToken}}) o en la cookie \"token\", que pone el login y Postman guarda y envía sola. Si llegan las dos, manda la cabecera. Las peticiones \"sin token\" tienen desactivadas las cookies para que de verdad no lleven token.\n\nUsuarios del seed (todos con la contraseña \"123456\" o la configurada en tu seed):\n- borisale@cgearbs.dev (admin, username: profe)\n- ander@cgearbs.com (trainer)\n- urko@cgearbs.com (trainer)\n- ana@ejem.com (user)\n- carlos@ejem.com (user)\n\nEl seed solo se carga la primera vez que arranca Mongo. Para empezar de cero: docker compose down -v && docker compose up --build",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12053713"
+	},
+	"item": [
+		{
+			"name": "1. Auth",
+			"item": [
+				{
+					"name": "Registro (carla, usuaria nueva)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"carla\",\n  \"email\": \"carla@ejem.com\",\n  \"password\": \"supersecreta\",\n  \"passwordRepeat\": \"supersecreta\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registro intentando ser admin/trainer → se ignora el rol",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"listillo\",\n  \"email\": \"listillo@ejem.com\",\n  \"password\": \"supersecreta\",\n  \"passwordRepeat\": \"supersecreta\",\n  \"role\": \"admin\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registro con contraseñas distintas → 400",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"dani\",\n  \"email\": \"dani@ejem.com\",\n  \"password\": \"supersecreta\",\n  \"passwordRepeat\": \"otracosa\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registro con email repetido (ana ya existe) → 409",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"ana2\",\n  \"email\": \"ana@ejem.com\",\n  \"password\": \"supersecreta\",\n  \"passwordRepeat\": \"supersecreta\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registro con datos inválidos → 400 con details",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"x\",\n  \"email\": \"no-es-un-email\",\n  \"password\": \"supersecreta\",\n  \"passwordRepeat\": \"supersecreta\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login (ana, user)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json.data && json.data.token) pm.collectionVariables.set('token', json.data.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"ana@ejem.com\",\n  \"password\": \"supersecreta\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login (ander, trainer)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json.data && json.data.token) pm.collectionVariables.set('tokenAnder', json.data.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"ander@cgearbs.com\",\n  \"password\": \"supersecreta\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login (urko, trainer)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json.data && json.data.token) pm.collectionVariables.set('tokenUrko', json.data.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"urko@cgearbs.com\",\n  \"password\": \"supersecreta\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login (profe / borisale, admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json.data && json.data.token) pm.collectionVariables.set('adminToken', json.data.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"borisale@cgearbs.dev\",\n  \"password\": \"supersecreta\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login incorrecto → 401",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"ander@cgearbs.com\",\n  \"password\": \"incorrecta\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Me",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAnder}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Me con la cookie (sin cabecera)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						},
+						"description": "Sin cabecera Authorization: el token llega en la cookie que guardó el último login (el del profe)."
+					},
+					"response": []
+				},
+				{
+					"name": "Me sin token → 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Routines",
+			"item": [
+				{
+					"name": "Crear rutina (ander, trainer)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const json = pm.response.json();",
+									"if (json.data) pm.collectionVariables.set('routineId', json.data._id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAnder}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Suspensiones en regleta 20mm\",\n  \"errorMessage\": \"Detener inmediatamente si se nota dolor agudo en las poleas.\",\n  \"description\": \"Realizar 5 series de 10 segundos de suspensión máxima con 3 minutos de descanso entre series.\",\n  \"code\": \"HANG_20MM_5X10\",\n  \"climbingTypes\": [\n    \"boulder\",\n    \"lead\"\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/routines",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear rutina como user (ana) → 403",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Rutina no autorizada\",\n  \"description\": \"Un usuario con rol user no debería poder crear rutinas de entrenamiento.\",\n  \"climbingTypes\": [\n    \"boulder\"\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/routines",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear rutina sin token → 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Suspensiones en regleta 20mm\",\n  \"description\": \"Realizar 5 series de 10 segundos de suspensión máxima con 3 minutos de descanso.\",\n  \"climbingTypes\": [\n    \"boulder\"\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/routines",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear rutina inválida → 400 con details",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAnder}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"X\",\n  \"climbingTypes\": [\n    \"escalada-inventada\"\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/routines",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear rutina enviando author → se ignora",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAnder}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Travesía de resistencia continua\",\n  \"description\": \"Escalar durante 20 minutos seguidos en muro de baja dificultad sin bajar al suelo.\",\n  \"climbingTypes\": [\n    \"lead\",\n    \"trad\"\n  ],\n  \"author\": \"000000000000000000000000\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/routines",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Listar rutinas (público)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routines",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Listar rutinas de boulder",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routines?climbingType=boulder",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines"
+							],
+							"query": [
+								{
+									"key": "climbingType",
+									"value": "boulder"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Listar con tipo de escalada inválido → 400",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routines?climbingType=parkour",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines"
+							],
+							"query": [
+								{
+									"key": "climbingType",
+									"value": "parkour"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ver una rutina (público)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routines/{{routineId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines",
+								"{{routineId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ver con id mal formado → 400",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routines/patata",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines",
+								"patata"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ver una rutina que no existe → 404",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routines/000000000000000000000000",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines",
+								"000000000000000000000000"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Editar rutina (ander, autor)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAnder}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"HANG_20MM_6X10_UPDATED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/routines/{{routineId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines",
+								"{{routineId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Editar rutina de otro entrenador (urko) → 403",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUrko}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Intento de edición no autorizada\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/routines/{{routineId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines",
+								"{{routineId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Editar rutina como admin (profe)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{adminToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": \"Realizar 6 series de 10 segundos de suspensión máxima con 3 minutos de descanso completo.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/routines/{{routineId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines",
+								"{{routineId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Borrar rutina de otro entrenador (urko) → 403",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUrko}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routines/{{routineId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines",
+								"{{routineId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Limpieza",
+			"item": [
+				{
+					"name": "Borrar rutina (ander, autor)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAnder}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routines/{{routineId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines",
+								"{{routineId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ver la rutina borrada → 404",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routines/{{routineId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routines",
+								"{{routineId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout (borra la cookie)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Me con la cookie tras el logout → 401",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						},
+						"description": "Ya no hay cookie: el logout la ha borrado."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Health",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/health",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Ruta que no existe → 404",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/no-existe",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"no-existe"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "JSON mal escrito → 400",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{ esto no es json",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/auth/login",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3001/api"
+		},
+		{
+			"key": "token",
+			"value": ""
+		},
+		{
+			"key": "tokenAnder",
+			"value": ""
+		},
+		{
+			"key": "tokenUrko",
+			"value": ""
+		},
+		{
+			"key": "adminToken",
+			"value": ""
+		},
+		{
+			"key": "routineId",
+			"value": ""
+		}
+	]
+}
