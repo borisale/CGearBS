@@ -85,7 +85,7 @@ const update = async (req: Request<RoutineParams, {}, Partial<RoutineBody>>, res
   if (!routine) {
     throw new HttpError(404, "Esa rutina no existe");
   }
-  if (!isOwnerOrAdmin(req.user!, routine.author)) {
+  if (!isOwnerOrAdmin(req.user!, routine.author._id)) {
     throw new HttpError(403, "Solo el autor o un admin pueden editar esta rutina");
   }
 
@@ -113,7 +113,7 @@ const remove = async (req: Request<RoutineParams>, res: Response): Promise<void>
   if (!routine) {
     throw new HttpError(404, "Esa rutina no existe");
   }
-  if (!isOwnerOrAdmin(req.user!, routine.author)) {
+  if (!isOwnerOrAdmin(req.user!, routine.author._id)) {
     throw new HttpError(403, "Solo el autor o un admin pueden borrar esta rutina");
   }
 

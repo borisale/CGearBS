@@ -71,4 +71,14 @@ const isAdmin: RequestHandler = (req, res, next) => {
   next();
 };
 
-export { isAuthenticated, isAdmin };
+const isTrainerOrAdmin: RequestHandler = (req, res, next) => {
+  if (!req.user) {
+    return next(new HttpError(401, "No hay token de autenticación"));
+  }
+  if (req.user.role !== "trainer" && req.user.role !== "admin") {
+    return next(new HttpError(403, "No tienes permiso de creación"));
+  }
+  next();
+};
+
+export { isAuthenticated, isAdmin, isTrainerOrAdmin };

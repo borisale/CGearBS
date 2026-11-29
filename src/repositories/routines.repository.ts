@@ -11,7 +11,7 @@ import type { ClimbingType, CLIMBINGTYPES } from "../config/constants.ts";
  * @returns La lista de rutinas (vacía si no hay ninguno)
  */
 const getRoutines = async (climbingType?: ClimbingType): Promise<RoutineDocument[]> => {
-  const filter = climbingType ? { climbingType: climbingType } : {};
+  const filter = climbingType ? { climbingTypes: climbingType } : {};
   return RoutinesModel.find(filter).sort({ createdAt: -1 }).populate("author", "username");
 };
 
@@ -22,7 +22,7 @@ const getRoutines = async (climbingType?: ClimbingType): Promise<RoutineDocument
  * @returns La rutina o null si no existe
  */
 const getRoutineById = async (id: string): Promise<RoutineDocument | null> => {
-  return RoutinesModel.findById(id);
+  return RoutinesModel.findById(id).populate("author", "username");
 };
 
 /**

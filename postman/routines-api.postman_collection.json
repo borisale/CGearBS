@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "b067a23d-d527-4b39-90c9-78aa630a048c",
 		"name": "Cgearbs Climbing Routines API",
-		"description": "Todas las peticiones de la API de Rutinas de Escalada.\n\nOrden recomendado: ejecutar las carpetas de arriba abajo. Los tokens y los ids se guardan solos en las variables de la colección.\n\nEl token se puede enviar de dos formas: en la cabecera Authorization (con {{token}}, {{tokenAnder}}, {{tokenUrko}} o {{adminToken}}) o en la cookie \"token\", que pone el login y Postman guarda y envía sola. Si llegan las dos, manda la cabecera. Las peticiones \"sin token\" tienen desactivadas las cookies para que de verdad no lleven token.\n\nUsuarios del seed (todos con la contraseña \"123456\" o la configurada en tu seed):\n- borisale@cgearbs.dev (admin, username: profe)\n- ander@cgearbs.com (trainer)\n- urko@cgearbs.com (trainer)\n- ana@ejem.com (user)\n- carlos@ejem.com (user)\n\nEl seed solo se carga la primera vez que arranca Mongo. Para empezar de cero: docker compose down -v && docker compose up --build",
+		"description": "Todas las peticiones de la API de Rutinas de Escalada.\n\nOrden recomendado: ejecutar las carpetas de arriba abajo. Los tokens y los ids se guardan solos en las variables de la colección.\n\nEl token se puede enviar de dos formas: en la cabecera Authorization (con {{token}}, {{tokenAnder}}, {{tokenUrko}} o {{adminToken}}) o en la cookie \"token\", que pone el login y Postman guarda y envía sola. Si llegan las dos, manda la cabecera. Las peticiones \"sin token\" tienen desactivadas las cookies para que de verdad no lleven token.\n\nUsuarios del seed (todos con la contraseña \"supersecreta\" o la configurada en tu seed):\n- borisale@cgearbs.dev (admin, username: profe)\n- ander@cgearbs.com (trainer)\n- urko@cgearbs.com (trainer)\n- ana@ejem.com (user)\n- carlos@ejem.com (user)\n\nEl seed solo se carga la primera vez que arranca Mongo. Para empezar de cero: docker compose down -v && docker compose up --build",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "12053713"
 	},
@@ -431,14 +431,6 @@
 						}
 					},
 					"response": []
-				},
-				{
-					"name": "Logout",
-					"request": {
-						"method": "GET",
-						"header": []
-					},
-					"response": []
 				}
 			]
 		},
@@ -510,7 +502,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"Rutina no autorizada\",\n  \"description\": \"Un usuario con rol user no debería poder crear rutinas de entrenamiento.\",\n  \"climbingTypes\": [\n    \"boulder\"\n  ]\n}",
+							"raw": "{\n  \"name\": \"Rutina prueba\",\n  \"description\": \"Rutina prueba user\",\n  \"climbingTypes\": [\n    \"boulder\"\n  ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -662,7 +654,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/routines?climbingType=boulder",
+							"raw": "{{baseUrl}}/routines?climbingTypes=boulder",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -671,7 +663,7 @@
 							],
 							"query": [
 								{
-									"key": "climbingType",
+									"key": "climbingTypes",
 									"value": "boulder"
 								}
 							]
@@ -688,7 +680,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/routines?climbingType=parkour",
+							"raw": "{{baseUrl}}/routines?climbingTypes=parkour",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -697,7 +689,7 @@
 							],
 							"query": [
 								{
-									"key": "climbingType",
+									"key": "climbingTypes",
 									"value": "parkour"
 								}
 							]
