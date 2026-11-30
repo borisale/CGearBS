@@ -12,7 +12,7 @@ paths:
           name: climbingType
           description: Solo las rutinas de este tipo de escalada
           schema:
-            $ref: "#/components/schemas/ClimbingTypes
+            $ref: "#/components/schemas/ClimbingTypes"
       responses:
         "200":
           description: Lista de rutinas
